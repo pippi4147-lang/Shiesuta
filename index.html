@@ -7,6 +7,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="SIESTA">
   <meta name="theme-color" content="#070b14">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='45%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%23162844'/%3E%3Cstop offset='100%25' stop-color='%23060911'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ccircle cx='90' cy='90' r='62' fill='none' stroke='%2338bdf8' stroke-width='2.5' stroke-dasharray='6 6' opacity='0.65'/%3E%3Ccircle cx='90' cy='90' r='48' fill='none' stroke='%23e2e8f0' stroke-width='2' opacity='0.85'/%3E%3Ccircle cx='124' cy='56' r='5' fill='%23e11d48'/%3E%3Ctext x='90' y='103' text-anchor='middle' font-family='sans-serif' font-size='44' font-weight='300' letter-spacing='2' fill='%23f1f5f9'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='45%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%23162844'/%3E%3Cstop offset='100%25' stop-color='%23060911'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ccircle cx='90' cy='90' r='62' fill='none' stroke='%2338bdf8' stroke-width='2.5' stroke-dasharray='6 6' opacity='0.65'/%3E%3Ccircle cx='90' cy='90' r='48' fill='none' stroke='%23e2e8f0' stroke-width='2' opacity='0.85'/%3E%3Ccircle cx='124' cy='56' r='5' fill='%23e11d48'/%3E%3Ctext x='90' y='103' text-anchor='middle' font-family='sans-serif' font-size='44' font-weight='300' letter-spacing='2' fill='%23f1f5f9'%3ES%3C/text%3E%3C/svg%3E">
   <title>SIESTA // DIRECT LINK</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -592,7 +594,7 @@
             <span>バックアップ・管理</span>
           </div>
           <div class="flex gap-2">
-            <button id="btn-export-backup" class="btn-tap flex-1 py-2 rounded-xl glass text-xs text-sky-300 border border-sky-400/30 hover:bg-sky-500/10">全データ書き出し</button>
+            <button id="btn-export-backup" class="btn-tap flex-1 py-2 rounded-xl glass text-xs text-sky-300 border border-sky-400/30 hover:bg-sky-500/10">全データ＋画像書き出し</button>
             <button id="btn-import-backup" class="btn-tap flex-1 py-2 rounded-xl glass text-xs text-slate-200 border border-slate-600/40 hover:bg-slate-800">バックアップ復元</button>
             <input id="backup-file-input" type="file" accept=".json,application/json" class="hidden">
           </div>
@@ -1764,15 +1766,25 @@ ${pinnedMemories ? `\n【君が大切にピン留めして残している記憶�
 
       // ---------- Backup / Import ----------
       function exportBackup() {
-        const payload = { schema: 'amadeus-siesta-backup-v2', exportedAt: new Date().toISOString(), state };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        // Export state + all expression icons (compact: omit duplicate origDataUrl when same)
+        const compactPools = {};
+        Object.keys(MOODS).forEach(m => {
+          compactPools[m] = (moodPools[m] || []).map(item => ({ id: item.id, dataUrl: item.dataUrl }));
+        });
+        const payload = {
+          schema: 'amadeus-siesta-backup-v3',
+          exportedAt: new Date().toISOString(),
+          state,
+          moodPools: compactPools
+        };
+        const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `siesta_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `siesta_full_backup_${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('バックアップを書き出しました');
+        showToast('記憶・設定・表情アイコンを丸ごと書き出しました');
       }
 
       function applyProfileData(data) {
@@ -2219,7 +2231,7 @@ ${pinnedMemories ? `\n【君が大切にピン留めして残している記憶�
           const f = e.target.files?.[0];
           if (f) {
             const reader = new FileReader();
-            reader.onload = () => {
+            reader.onload = async () => {
               try {
                 const data = JSON.parse(String(reader.result));
                 if (!data.state) throw new Error('invalid');
@@ -2228,9 +2240,23 @@ ${pinnedMemories ? `\n【君が大切にピン留めして残している記憶�
                   ...data.state,
                   memory: { ...structuredClone(defaultState.memory), ...(data.state.memory || {}) }
                 };
-                saveState(); syncConfigFields(); syncMemoryFields();
-                renderChatLog(); renderArchive(); applyMoodVisuals(state.currentMood);
-                showToast('バックアップを復元しました');
+                saveState();
+                if (data.moodPools && typeof data.moodPools === 'object') {
+                  for (const m of Object.keys(MOODS)) {
+                    if (Array.isArray(data.moodPools[m])) {
+                      moodPools[m] = data.moodPools[m].map(it => ({
+                        id: it.id,
+                        dataUrl: it.dataUrl,
+                        origDataUrl: it.origDataUrl || it.dataUrl
+                      }));
+                      await saveMoodPool(m);
+                    }
+                  }
+                }
+                syncConfigFields(); syncMemoryFields();
+                renderAvatarGallery(); renderChatLog(); renderArchive();
+                applyMoodVisuals(state.currentMood);
+                showToast(data.moodPools ? '記憶・設定・表情アイコンを丸ごと復元しました' : 'バックアップを復元しました');
               } catch (err) { showToast('バックアップの復元に失敗しました', true); }
             };
             reader.readAsText(f);
