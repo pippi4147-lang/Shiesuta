@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SIESTA">
+  <meta name="theme-color" content="#070b14">
+  <title>SIESTA // DIRECT LINK</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #060911;
+      --bg-panel: rgba(13, 20, 36, 0.78);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --accent-silver: #e2e8f0;
+      --accent-azure: #38bdf8;
+      --accent-crimson: #e11d48;
+      --accent-mood: #38bdf8;
+      --accent-mood-soft: rgba(56, 189, 248, 0.14);
+      --text-main: #e8eef7;
+      --text-muted: #8b9bb4;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Subtle cyber grid backdrop */
+    .cyber-bg {
+      background:
+        radial-gradient(circle at 50% 18%, var(--accent-mood-soft), transparent 52%),
+        radial-gradient(circle at 85% 85%, rgba(225, 29, 72, 0.08), transparent 40%),
+        linear-gradient(180deg, #070b14 0%, #050810 100%);
+      position: relative;
+    }
+
+    .cyber-bg::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Subtle scanline */
+    .scanline {
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.012) 0px,
+        rgba(255, 255, 255, 0.012) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .glass {
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .safe-top {
+      padding-top: max(env(safe-area-inset-top), 8px);
+    }
+    .safe-bottom {
+      padding-bottom: max(env(safe-area-inset-bottom), 8px);
+    }
+
+    /* Custom thin scrollbar */
+    .thin-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+    }
+
+    /* Animations */
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.7; }
+      70% { transform: scale(1.18); opacity: 0; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+    .pulse-ring {
+      animation: pulseRing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-3px) scale(1.012); }
+    }
+    .avatar-breathe {
+      animation: breathe 5.5s ease-in-out infinite;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-enter {
+      animation: fadeInUp 0.28s ease-out forwards;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .typing-cursor::after {
+      content: "▍";
+      color: var(--accent-mood);
+      margin-left: 2px;
+      animation: blinkCursor 0.8s infinite;
+    }
+
+    .mood-glow {
+      box-shadow: 0 0 28px var(--accent-mood-soft), inset 0 0 18px rgba(255, 255, 255, 0.03);
+      border-color: var(--accent-mood);
+    }
+
+    .btn-tap:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body class="cyber-bg select-none">
+  <div class="scanline"></div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] hidden pointer-events-none">
+    <div class="glass px-4 py-2 rounded-full text-xs font-medium tracking-wide text-slate-100 shadow-xl border border-slate-500/30 flex items-center gap-2">
+      <span id="toast-dot" class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+      <span id="toast-text">Notification</span>
+    </div>
+  </div>
+
+  <!-- Passcode Lock Overlay -->
+  <div id="lock-overlay" class="fixed inset-0 z-[100] hidden flex-col items-center justify-center bg-[#050810]/95 backdrop-blur-xl px-6">
+    <div class="w-full max-w-xs text-center">
+      <div class="font-mono-tech text-[10px] tracking-[0.28em] text-sky-400/80 mb-2">ENCRYPTED CHANNEL</div>
+      <h1 class="text-xl font-semibold tracking-wider text-slate-100 mb-1">DIRECT LINK</h1>
+      <p class="text-xs text-slate-400 mb-7">パスコードを入力して回線を復号してください</p>
+      <div id="pin-dots" class="flex justify-center gap-4 mb-8">
+        <span class="w-3 h-3 rounded-full border border-slate-500 transition-all"></span>
+        <span class="w-3 h-3 rounded-full border border-slate-500 transition-all"></span>
+        <span class="w-3 h-3 rounded-full border border-slate-500 transition-all"></span>
+        <span class="w-3 h-3 rounded-full border border-slate-500 transition-all"></span>
+      </div>
+      <div class="grid grid-cols-3 gap-3 max-w-[250px] mx-auto">
+        <button data-pin="1" class="pin-key btn-tap h-14 rounded-2xl glass text-lg font-medium text-slate-100 hover:bg-slate-800/70">1</button>
+        <button data-pin="2" class="pin-key btn-tap h-14 rounded-2xl glass text-lg font-medium text-slate-100 hover:bg-slate-800/70">2</button>
+        <button data-pin="3" class="pin-key btn-tap h-14 rounded-2xl glass text-lg font-medium text-slate-100 hover:bg-slate-800/70">3</button>
+        <button data-pin="4" class="pin-key btn-tap h-14 rounded-2xl glass text-lg font-medium text-slate-100 hover:bg-slate-800/70">4</button>
+        <button data-pin="5" class="pin-key btn-tap h-14 rounded-2xl glass text-lg font-medium text-slate-100 hover:bg-slate-800/70">5</button>
+        <button data-pin="6" class="pin-key btn-tap h-14 rounded-2xl glass text-lg font-medium text-slate-100 hover:bg-slate-800/70">6</button>
+        <button data-pin="7" class="pin-key btn-tap h-14 rounded-2xl glass text-lg font-medium text-slate-100 hover:bg-slate-800/70">7</button>
+        <button data-pin="8" class="pin-key btn-tap h-14 rounded-2xl glass text-lg font-medium text-slate-100 hover:bg-slate-800/70">8</button>
+        <button data-pin="9" class="pin-key btn-tap h-14 rounded-2xl glass text-lg font-medium text-slate-100 hover:bg-slate-800/70">9</button>
+        <button data-pin="clear" class="pin-key btn-tap h-14 rounded-2xl text-xs font-mono-tech text-slate-400 hover:text-slate-200">CLR</button>
+        <button data-pin="0" class="pin-key btn-tap h-14 rounded-2xl glass text-lg font-medium text-slate-100 hover:bg-slate-800/70">0</button>
+        <button data-pin="del" class="pin-key btn-tap h-14 rounded-2xl text-xs font-mono-tech text-slate-400 hover:text-slate-200">DEL</button>
+      </div>
+      <div id="pin-error" class="mt-5 text-xs text-rose-400 h-4"></div>
+    </div>
+  </div>
+
+  <!-- Incoming Call / Connect Overlay -->
+  <div id="call-overlay" class="fixed inset-0 z-[90] flex flex-col items-center justify-between py-14 px-6 bg-[#050810]/96 backdrop-blur-xl">
+    <div class="text-center safe-top">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass text-[10px] font-mono-tech tracking-[0.22em] text-sky-300/90 mb-3">
+        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+        <span>PRIVATE LINE // INCOMING</span>
+      </div>
+      <div id="incoming-time" class="font-mono-tech text-xs text-slate-400 tracking-widest">--:--</div>
+    </div>
+
+    <div class="flex flex-col items-center text-center">
+      <div class="relative w-36 h-36 flex items-center justify-center mb-6">
+        <div class="absolute inset-0 rounded-full border border-sky-400/40 pulse-ring"></div>
+        <div class="absolute inset-3 rounded-full border border-slate-300/20 pulse-ring" style="animation-delay:0.8s;"></div>
+        <div class="w-28 h-28 rounded-full glass border border-sky-300/40 flex items-center justify-center overflow-hidden shadow-2xl">
+          <img id="incoming-avatar" class="hidden w-full h-full object-cover" alt="Siesta">
+          <div id="incoming-emblem" class="flex flex-col items-center justify-center">
+            <div class="w-10 h-10 rounded-full border border-slate-200/60 flex items-center justify-center mb-1">
+              <div class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_12px_#38bdf8]"></div>
+            </div>
+            <span class="font-mono-tech text-[9px] tracking-[0.24em] text-slate-300">S-01</span>
+          </div>
+        </div>
+      </div>
+      <h2 class="text-3xl font-light tracking-[0.26em] text-slate-100 mb-2">SIESTA</h2>
+      <p id="incoming-quote" class="text-xs text-slate-300/90 max-w-xs leading-relaxed">
+        専用回線が繋がってるよ。……少しは寝た？
+      </p>
+    </div>
+
+    <div class="flex flex-col items-center gap-3 w-full max-w-xs safe-bottom">
+      <button id="btn-answer-call" class="btn-tap w-full py-3.5 rounded-2xl bg-sky-500/90 hover:bg-sky-400 text-slate-950 font-semibold text-sm tracking-widest flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(56,189,248,0.35)] transition">
+        <i data-lucide="phone" class="w-4 h-4"></i>
+        <span>応答する</span>
+      </button>
+      <button id="btn-skip-call" class="btn-tap w-full py-2.5 rounded-xl text-xs text-slate-400 hover:text-slate-200 tracking-wider transition">
+        無音のまま回線に入る
+      </button>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-black/70 backdrop-blur-sm px-6">
+    <div class="glass rounded-2xl p-5 w-full max-w-sm border border-slate-500/30 shadow-2xl">
+      <h3 id="confirm-title" class="text-sm font-semibold text-slate-100 mb-2">確認</h3>
+      <p id="confirm-body" class="text-xs text-slate-300 leading-relaxed mb-5"></p>
+      <div class="flex gap-2 justify-end">
+        <button id="confirm-cancel" class="btn-tap px-4 py-2 rounded-xl text-xs text-slate-300 glass hover:bg-slate-800">キャンセル</button>
+        <button id="confirm-ok" class="btn-tap px-4 py-2 rounded-xl text-xs font-medium text-white bg-rose-600 hover:bg-rose-500">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="relative z-10 w-full h-full flex flex-col max-w-2xl mx-auto">
+    <!-- Top Header -->
+    <header class="safe-top px-4 pb-2 flex items-center justify-between border-b border-slate-700/30 bg-[#070b14]/70 backdrop-blur-md shrink-0">
+      <div class="flex items-center gap-2.5">
+        <span id="status-led" class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-semibold tracking-[0.18em] text-slate-100">SIESTA</span>
+            <span id="mood-badge" class="font-mono-tech text-[9px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30 tracking-wider">CALM</span>
+          </div>
+          <div id="connection-sub" class="font-mono-tech text-[9px] text-slate-400 tracking-wider">DIRECT LINK // READY</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="btn-focus-timer" title="作業伴走タイマー" class="btn-tap px-2.5 py-1.5 rounded-xl glass text-[11px] font-mono-tech text-slate-200 flex items-center gap-1.5 hover:border-sky-400/40 transition">
+          <i data-lucide="timer" class="w-3.5 h-3.5 text-sky-400"></i>
+          <span id="timer-display">25:00</span>
+        </button>
+        <button id="btn-toggle-tts" title="読み上げ切替" class="btn-tap p-2 rounded-xl glass text-slate-400 hover:text-slate-100 transition">
+          <i id="tts-icon" data-lucide="volume-x" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-lock-now" title="回線をロック" class="btn-tap hidden p-2 rounded-xl glass text-slate-400 hover:text-slate-100 transition">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Tab Content Area -->
+    <main class="flex-1 min-h-0 relative overflow-hidden">
+
+      <!-- TAB 1: CALL -->
+      <section id="tab-call" class="h-full flex flex-col">
+        <!-- Hologram / Avatar Stage -->
+        <div id="stage-box" class="relative shrink-0 px-4 pt-2.5 pb-2">
+          <div id="stage-frame" class="relative h-40 sm:h-48 w-full rounded-2xl glass overflow-hidden transition-all duration-500 flex items-center justify-center border border-slate-500/25">
+            <!-- Canvas Hologram Waveform -->
+            <canvas id="wave-canvas" class="absolute inset-0 w-full h-full"></canvas>
+
+            <!-- Custom Avatar (when uploaded for current mood) -->
+            <img id="stage-avatar" class="hidden relative z-10 max-h-full max-w-full object-contain avatar-breathe drop-shadow-[0_4px_20px_rgba(0,0,0,0.6)]" alt="Siesta">
+
+            <!-- Center Hologram Core Label (shown when no custom avatar) -->
+            <div id="stage-core-label" class="relative z-10 flex flex-col items-center pointer-events-none">
+              <div class="w-12 h-12 rounded-full border border-slate-200/35 flex items-center justify-center bg-[#070b14]/40 backdrop-blur-sm">
+                <div id="core-dot" class="w-3 h-3 rounded-full transition-colors duration-500" style="background:var(--accent-mood); box-shadow:0 0 16px var(--accent-mood);"></div>
+              </div>
+              <span id="stage-state-text" class="mt-2 font-mono-tech text-[10px] tracking-[0.26em] text-slate-300/80">LINK ACTIVE</span>
+            </div>
+
+            <!-- Corner Metadata -->
+            <div class="absolute top-2.5 left-3 z-20 font-mono-tech text-[9px] text-slate-400/80 tracking-widest flex items-center gap-1.5">
+              <span id="stage-clock">--:--</span>
+              <span>|</span>
+              <span id="stage-period">NIGHT</span>
+            </div>
+            <div id="api-warn-pill" class="hidden absolute top-2 right-2.5 z-20 px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-[9px] text-rose-200 font-medium cursor-pointer">
+              APIキー未設定
+            </div>
+          </div>
+
+          <!-- Quick Mode Pills -->
+          <div class="flex items-center gap-1.5 mt-2 overflow-x-auto pb-0.5 no-scrollbar">
+            <button data-mode="normal" class="mode-pill btn-tap shrink-0 px-3 py-1 rounded-full text-[11px] border transition bg-sky-500/20 border-sky-400/50 text-sky-200">通常</button>
+            <button data-mode="quiet" class="mode-pill btn-tap shrink-0 px-3 py-1 rounded-full text-[11px] border transition glass border-slate-600/40 text-slate-300 hover:border-slate-400/50">静かに隣にいて</button>
+            <button data-mode="work" class="mode-pill btn-tap shrink-0 px-3 py-1 rounded-full text-[11px] border transition glass border-slate-600/40 text-slate-300 hover:border-slate-400/50">作業・勉強見守り</button>
+            <button id="btn-tea-break" class="btn-tap shrink-0 px-3 py-1 rounded-full text-[11px] glass border border-slate-600/40 text-slate-300 hover:border-rose-400/40">紅茶の時間</button>
+          </div>
+        </div>
+
+        <!-- Chat Log -->
+        <div id="chat-log" class="flex-1 min-h-0 overflow-y-auto thin-scroll px-4 py-2 space-y-3 select-text">
+          <!-- Messages render here -->
+        </div>
+
+        <!-- Composer -->
+        <div class="shrink-0 px-3 pt-2 pb-2 border-t border-slate-700/30 bg-[#070b14]/80 backdrop-blur-md">
+          <div class="flex items-end gap-2">
+            <button id="btn-ptt" title="押して話す" class="btn-tap shrink-0 w-10 h-10 rounded-xl glass flex items-center justify-center text-slate-300 hover:text-sky-300 border border-slate-600/40 transition">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+            </button>
+            <textarea id="chat-input" rows="1" placeholder="シエスタに話しかける…" class="flex-1 max-h-24 bg-slate-900/80 border border-slate-600/40 focus:border-sky-400/60 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 resize-none leading-snug"></textarea>
+            <button id="btn-send" class="btn-tap shrink-0 w-10 h-10 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 flex items-center justify-center shadow-[0_0_16px_rgba(56,189,248,0.25)] transition disabled:opacity-40">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ARCHIVE (PINNED MESSAGES) -->
+      <section id="tab-archive" class="hidden h-full flex flex-col px-4 py-3 overflow-y-auto thin-scroll">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-semibold tracking-wider text-slate-100">MEMORY ARCHIVE</h2>
+            <p class="text-[11px] text-slate-400">ピン留めした掛け合いをいつでも見返せます</p>
+          </div>
+          <span id="archive-count" class="font-mono-tech text-xs px-2 py-0.5 rounded-full glass text-sky-300">0</span>
+        </div>
+        <div class="relative mb-3">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="archive-search" type="text" placeholder="キーワードで絞り込み…" class="w-full bg-slate-900/70 border border-slate-700/60 focus:border-sky-400/50 focus:outline-none rounded-xl pl-9 pr-3 py-2 text-xs text-slate-100 placeholder-slate-500">
+        </div>
+        <div id="archive-list" class="space-y-3 pb-6 select-text"></div>
+      </section>
+
+      <!-- TAB 3: MEMORY INSPECTOR -->
+      <section id="tab-memory" class="hidden h-full flex flex-col px-4 py-3 overflow-y-auto thin-scroll space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-semibold tracking-wider text-slate-100">MEMORY CORE</h2>
+            <p class="text-[11px] text-slate-400">シエスタが覚えている君の情報（いつでも編集・削除可）</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-toggle-paste" class="btn-tap px-2.5 py-1.5 rounded-xl glass text-[11px] text-slate-200 border border-slate-600/40 hover:border-sky-400/40">貼付読込</button>
+            <button id="btn-import-profile" class="btn-tap px-2.5 py-1.5 rounded-xl glass text-[11px] text-sky-300 border border-sky-400/35 hover:bg-sky-500/10 flex items-center gap-1">
+              <i data-lucide="file-json" class="w-3.5 h-3.5"></i>
+              <span>JSON読込</span>
+            </button>
+          </div>
+          <input id="profile-file-input" type="file" accept=".json,application/json" class="hidden">
+        </div>
+
+        <div id="paste-profile-box" class="hidden glass rounded-2xl p-3 space-y-2 border border-sky-400/30">
+          <div class="text-[11px] text-sky-300 font-medium">プロフィールJSONをそのまま貼り付け</div>
+          <textarea id="paste-profile-input" rows="4" class="w-full bg-slate-900/80 border border-slate-700/60 focus:border-sky-400/50 focus:outline-none rounded-xl p-2 text-[11px] font-mono-tech text-slate-100 resize-none" placeholder='{"schema":"amadeus-siesta-profile-v1", ...}'></textarea>
+          <div class="flex justify-end gap-2">
+            <button id="btn-cancel-paste" class="btn-tap px-3 py-1.5 rounded-lg text-[11px] text-slate-400 hover:text-slate-200">閉じる</button>
+            <button id="btn-apply-paste" class="btn-tap px-3 py-1.5 rounded-lg bg-sky-500/90 text-slate-950 font-semibold text-[11px]">反映する</button>
+          </div>
+        </div>
+
+        <!-- Long-term Summary -->
+        <div class="glass rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-medium text-slate-200 flex items-center gap-1.5">
+              <i data-lucide="brain" class="w-3.5 h-3.5 text-sky-400"></i>
+              <span>長期記憶サマリー</span>
+            </label>
+            <button id="btn-summarize-now" class="btn-tap text-[10px] px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300 hover:bg-sky-500/25">
+              会話から更新
+            </button>
+          </div>
+          <textarea id="mem-summary" rows="4" class="w-full bg-slate-900/70 border border-slate-700/60 focus:border-sky-400/50 focus:outline-none rounded-xl p-2.5 text-xs text-slate-100 leading-relaxed resize-none" placeholder="ここに君に関する要約記憶が入ります…"></textarea>
+        </div>
+
+        <!-- Core Profile Items -->
+        <div class="glass rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-200">君のプロフィール（1行1項目）</span>
+          </div>
+          <textarea id="mem-core" rows="5" class="w-full bg-slate-900/70 border border-slate-700/60 focus:border-sky-400/50 focus:outline-none rounded-xl p-2.5 text-xs text-slate-100 leading-relaxed resize-none" placeholder="目標・趣味・性格・話し方の好みなど…"></textarea>
+        </div>
+
+        <!-- Quiet Side Note -->
+        <div class="glass rounded-2xl p-3.5 space-y-2 border border-rose-400/20">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-rose-200 flex items-center gap-1.5">
+              <i data-lucide="heart-handshake" class="w-3.5 h-3.5 text-rose-400"></i>
+              <span>静かな一面への配慮メモ</span>
+            </span>
+          </div>
+          <textarea id="mem-quiet" rows="4" class="w-full bg-slate-900/70 border border-slate-700/60 focus:border-rose-400/50 focus:outline-none rounded-xl p-2.5 text-xs text-slate-100 leading-relaxed resize-none" placeholder="落ち込んだ時・無気力な時に大事にしてほしい接し方…"></textarea>
+        </div>
+
+        <button id="btn-save-memory" class="btn-tap w-full py-2.5 rounded-xl bg-sky-500/90 hover:bg-sky-400 text-slate-950 font-semibold text-xs tracking-wider mb-6">
+          記憶データを保存する
+        </button>
+      </section>
+
+      <!-- TAB 4: SYSTEM SETTINGS -->
+      <section id="tab-system" class="hidden h-full flex flex-col px-4 py-3 overflow-y-auto thin-scroll space-y-4">
+        <div>
+          <h2 class="text-sm font-semibold tracking-wider text-slate-100">SYSTEM CONFIG</h2>
+          <p class="text-[11px] text-slate-400">すべての設定・画像・記憶はこの端末内にのみ保存されます</p>
+        </div>
+
+        <!-- API Config -->
+        <div class="glass rounded-2xl p-3.5 space-y-3">
+          <div class="text-xs font-medium text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="key-round" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span>Gemini API 接続設定</span>
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-[10px] text-slate-400">APIキー（localStorageにのみ保存）</label>
+            <div class="flex gap-2">
+              <input id="cfg-api-key" type="password" placeholder="AIza..." class="flex-1 bg-slate-900/80 border border-slate-700/60 focus:border-sky-400/50 focus:outline-none rounded-xl px-3 py-2 text-xs text-slate-100 font-mono-tech">
+              <button id="btn-toggle-key" class="btn-tap px-3 rounded-xl glass text-slate-400 hover:text-slate-100">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-[10px] text-slate-400">使用モデル</label>
+            <div class="flex gap-2">
+              <select id="cfg-model-preset" class="flex-1 bg-slate-900/80 border border-slate-700/60 focus:border-sky-400/50 focus:outline-none rounded-xl px-3 py-2 text-xs text-slate-100">
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（推奨）</option>
+                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                <option value="custom">カスタム入力…</option>
+              </select>
+            </div>
+            <input id="cfg-model-custom" type="text" placeholder="カスタムモデル名" class="hidden w-full bg-slate-900/80 border border-slate-700/60 focus:border-sky-400/50 focus:outline-none rounded-xl px-3 py-2 text-xs text-slate-100 font-mono-tech">
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-save-api" class="btn-tap flex-1 py-2 rounded-xl bg-sky-500/90 hover:bg-sky-400 text-slate-950 font-semibold text-xs">保存</button>
+            <button id="btn-test-api" class="btn-tap px-4 py-2 rounded-xl glass text-xs text-sky-300 border border-sky-400/35 hover:bg-sky-500/10">接続テスト</button>
+          </div>
+          <p class="text-[10px] text-slate-500 leading-relaxed">
+            ※ プレビュー環境から外部APIへ直接接続できない場合やキー未設定時は、ローカルの案内モードで動作します。GitHub Pagesに配置したご自身のiPhone Safari上でAPIキーを入れるとフル動作します。
+          </p>
+        </div>
+
+        <!-- Custom Avatar Slots (IndexedDB) -->
+        <div class="glass rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-medium text-slate-200 flex items-center gap-1.5">
+              <i data-lucide="image" class="w-3.5 h-3.5 text-sky-400"></i>
+              <span>カスタム立ち絵スロット（端末内保存）</span>
+            </div>
+            <span class="text-[10px] text-slate-500">IndexedDB</span>
+          </div>
+          <p class="text-[10px] text-slate-400 leading-relaxed">
+            手元のシエスタ画像を感情ごとに登録できます。未設定の感情は「通常（CALM）」またはホログラム波形で表示されます。
+          </p>
+          <div id="avatar-slots" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Audio & Passcode -->
+        <div class="glass rounded-2xl p-3.5 space-y-3">
+          <div class="text-xs font-medium text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span>演出・音声・ロック</span>
+          </div>
+          <label class="flex items-center justify-between text-xs text-slate-200 cursor-pointer">
+            <span>着信音・通信SE（Web Audio）</span>
+            <input id="cfg-sfx" type="checkbox" class="w-4 h-4 accent-sky-400">
+          </label>
+          <label class="flex items-center justify-between text-xs text-slate-200 cursor-pointer">
+            <span>iPhone標準読み上げ（TTS）</span>
+            <input id="cfg-tts" type="checkbox" class="w-4 h-4 accent-sky-400">
+          </label>
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="text-[10px] text-slate-400 flex justify-between"><span>読み上げ速度</span><span id="val-rate">1.0</span></label>
+              <input id="cfg-rate" type="range" min="0.7" max="1.35" step="0.05" value="1.0" class="w-full accent-sky-400">
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400 flex justify-between"><span>声の高さ</span><span id="val-pitch">1.05</span></label>
+              <input id="cfg-pitch" type="range" min="0.8" max="1.4" step="0.05" value="1.05" class="w-full accent-sky-400">
+            </div>
+          </div>
+          <label class="flex items-center justify-between text-xs text-slate-200 cursor-pointer pt-1">
+            <span>タイプライター演出（1文字表示）</span>
+            <input id="cfg-typewriter" type="checkbox" class="w-4 h-4 accent-sky-400">
+          </label>
+          <div class="pt-2 border-t border-slate-700/40 space-y-2">
+            <label class="text-[10px] text-slate-400 block">起動時パスコード（4桁・空欄で無効）</label>
+            <div class="flex gap-2">
+              <input id="cfg-passcode" type="text" inputmode="numeric" maxlength="4" placeholder="例: 0402" class="flex-1 bg-slate-900/80 border border-slate-700/60 focus:border-sky-400/50 focus:outline-none rounded-xl px-3 py-2 text-xs text-slate-100 font-mono-tech tracking-widest">
+              <button id="btn-save-passcode" class="btn-tap px-4 py-2 rounded-xl glass text-xs text-slate-200 hover:bg-slate-800">適用</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Backup & Reset -->
+        <div class="glass rounded-2xl p-3.5 space-y-2.5 mb-8">
+          <div class="text-xs font-medium text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="database" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span>バックアップ・管理</span>
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-export-backup" class="btn-tap flex-1 py-2 rounded-xl glass text-xs text-sky-300 border border-sky-400/30 hover:bg-sky-500/10">全データ書き出し</button>
+            <button id="btn-import-backup" class="btn-tap flex-1 py-2 rounded-xl glass text-xs text-slate-200 border border-slate-600/40 hover:bg-slate-800">バックアップ復元</button>
+            <input id="backup-file-input" type="file" accept=".json,application/json" class="hidden">
+          </div>
+          <button id="btn-clear-chat" class="btn-tap w-full py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs text-rose-300">
+            会話ログのみリセット（ピン留め・記憶は保持）
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="safe-bottom shrink-0 px-3 pt-1.5 border-t border-slate-700/35 bg-[#060911]/90 backdrop-blur-lg flex items-center justify-around">
+      <button data-tab="call" class="nav-btn btn-tap flex flex-col items-center gap-0.5 px-4 py-1.5 text-sky-400 transition">
+        <i data-lucide="radio" class="w-4 h-4"></i>
+        <span class="text-[9px] font-mono-tech tracking-wider">CALL</span>
+      </button>
+      <button data-tab="archive" class="nav-btn btn-tap flex flex-col items-center gap-0.5 px-4 py-1.5 text-slate-500 hover:text-slate-300 transition">
+        <i data-lucide="pin" class="w-4 h-4"></i>
+        <span class="text-[9px] font-mono-tech tracking-wider">ARCHIVE</span>
+      </button>
+      <button data-tab="memory" class="nav-btn btn-tap flex flex-col items-center gap-0.5 px-4 py-1.5 text-slate-500 hover:text-slate-300 transition">
+        <i data-lucide="cpu" class="w-4 h-4"></i>
+        <span class="text-[9px] font-mono-tech tracking-wider">MEMORY</span>
+      </button>
+      <button data-tab="system" class="nav-btn btn-tap flex flex-col items-center gap-0.5 px-4 py-1.5 text-slate-500 hover:text-slate-300 transition">
+        <i data-lucide="settings-2" class="w-4 h-4"></i>
+        <span class="text-[9px] font-mono-tech tracking-wider">SYSTEM</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'siesta_direct_link_v1';
+      const DB_NAME = 'siesta_avatar_db_v1';
+      const DB_STORE = 'avatars';
+
+      const MOODS = {
+        calm:      { label: 'CALM',      ja: '通常',   color: '#38bdf8', soft: 'rgba(56, 189, 248, 0.14)' },
+        tease:     { label: 'TEASE',     ja: 'からかい', color: '#818cf8', soft: 'rgba(129, 140, 248, 0.16)' },
+        serious:   { label: 'SERIOUS',   ja: '真剣',   color: '#e11d48', soft: 'rgba(225, 29, 72, 0.16)' },
+        dere:      { label: 'SOFT',      ja: '柔らかめ', color: '#f472b6', soft: 'rgba(244, 114, 182, 0.16)' },
+        pout:      { label: 'POUT',      ja: '拗ね',   color: '#fbbf24', soft: 'rgba(251, 191, 36, 0.15)' },
+        flustered: { label: 'FLUSTERED', ja: '動揺',   color: '#fb7185', soft: 'rgba(251, 113, 133, 0.18)' },
+        quiet:     { label: 'QUIET',     ja: '静か',   color: '#94a3b8', soft: 'rgba(148, 163, 184, 0.14)' }
+      };
+
+      const defaultState = {
+        apiKey: '',
+        model: 'gemini-3.5-flash-lite',
+        sfx: true,
+        tts: false,
+        ttsRate: 1.0,
+        ttsPitch: 1.05,
+        typewriter: true,
+        passcode: '',
+        mode: 'normal',
+        currentMood: 'calm',
+        messages: [],
+        pins: [],
+        memory: {
+          coreProfile: [
+            '呼び方は「君」。',
+            '丁寧すぎる敬語より、飾らないタメ口寄りの距離感が合う。',
+            '納得するまで突き詰めたいタイプで、ものづくりや開発が好き。'
+          ],
+          quietSideNote: [
+            '定期的にすべてが色褪せて見えたり、無気力になる時がある。',
+            '将来のことは無理に考えさせず、そういう時は静かに隣にいてそのまま受け止める。'
+          ],
+          summary: '専用回線で繋がっている「君」。普段は飄々と軽くからかいながら話す。君が疲れている時や無気力な時は、無理な励ましや説教をせず、静かに隣にいてくれる距離感を保つ。'
+        }
+      };
+
+      let state = loadState();
+      let avatarCache = {};
+      let audioCtx = null;
+      let isGenerating = false;
+      let isSpeaking = false;
+      let wavePhase = 0;
+      let waveEnergy = 0.25;
+      let pinBuffer = '';
+      let timerSeconds = 25 * 60;
+      let timerInterval = null;
+      let timerRunning = false;
+      let confirmAction = null;
+      let recognition = null;
+
+      // ---------- Safe Storage ----------
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredClone(defaultState),
+            ...parsed,
+            memory: { ...structuredClone(defaultState.memory), ...(parsed.memory || {}) }
+          };
+        } catch (e) {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast('保存容量の上限に達しています', true);
+        }
+      }
+
+      // ---------- IndexedDB for Avatars ----------
+      function openAvatarDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(DB_STORE)) {
+              db.createObjectStore(DB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveAvatar(mood, dataUrl) {
+        const db = await openAvatarDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).put(dataUrl, mood);
+          tx.oncomplete = () => {
+            avatarCache[mood] = dataUrl;
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function deleteAvatar(mood) {
+        const db = await openAvatarDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).delete(mood);
+          tx.oncomplete = () => {
+            delete avatarCache[mood];
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function loadAllAvatars() {
+        try {
+          const db = await openAvatarDB();
+          await new Promise((resolve) => {
+            const tx = db.transaction(DB_STORE, 'readonly');
+            const req = tx.objectStore(DB_STORE).openCursor();
+            req.onsuccess = (e) => {
+              const cursor = e.target.result;
+              if (cursor) {
+                avatarCache[cursor.key] = cursor.value;
+                cursor.continue();
+              } else {
+                resolve();
+              }
+            };
+            req.onerror = () => resolve();
+          });
+        } catch (e) {
+          // Ignore if IndexedDB blocked
+        }
+        applyMoodVisuals(state.currentMood);
+        renderAvatarSlots();
+      }
+
+      // ---------- Web Audio SFX ----------
+      function unlockAudio() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        } catch (e) {}
+      }
+
+      function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.04, delay = 0) {
+        if (!state.sfx || !audioCtx) return;
+        try {
+          const t = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(gainVal, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + duration + 0.02);
+        } catch (e) {}
+      }
+
+      function playConnectSfx() {
+        unlockAudio();
+        playTone(587.33, 0.12, 'sine', 0.05, 0);
+        playTone(880, 0.18, 'sine', 0.045, 0.09);
+        playTone(1174.66, 0.24, 'triangle', 0.03, 0.18);
+      }
+
+      function playReceiveSfx() {
+        playTone(740, 0.07, 'sine', 0.028, 0);
+        playTone(987.77, 0.11, 'sine', 0.022, 0.06);
+      }
+
+      function playPinSfx() {
+        playTone(1046.5, 0.08, 'sine', 0.03, 0);
+      }
+
+      // ---------- TTS ----------
+      function speakText(text) {
+        if (!state.tts || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'ja-JP';
+          utter.rate = Number(state.ttsRate) || 1.0;
+          utter.pitch = Number(state.ttsPitch) || 1.05;
+          const voices = window.speechSynthesis.getVoices();
+          const jaVoice = voices.find(v => v.lang && v.lang.startsWith('ja'));
+          if (jaVoice) utter.voice = jaVoice;
+          utter.onstart = () => { isSpeaking = true; };
+          utter.onend = () => { isSpeaking = false; };
+          utter.onerror = () => { isSpeaking = false; };
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      // ---------- UI Helpers ----------
+      let toastTimer = null;
+      function showToast(msg, isError = false) {
+        const el = document.getElementById('toast');
+        document.getElementById('toast-text').textContent = msg;
+        const dot = document.getElementById('toast-dot');
+        dot.className = `w-1.5 h-1.5 rounded-full ${isError ? 'bg-rose-400' : 'bg-sky-400'}`;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function openConfirm(title, body, onOk) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-body').textContent = body;
+        confirmAction = onOk;
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        confirmAction = null;
+      }
+
+      function getTimeInfo() {
+        const now = new Date();
+        const h = now.getHours();
+        const hh = String(h).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        let period = 'DAY';
+        let periodJa = '昼';
+        let greeting = 'ちょうどいい時間だね。……今日はどんな感じ？';
+        if (h >= 5 && h < 10) {
+          period = 'MORNING'; periodJa = '朝';
+          greeting = 'ん……朝か。早起きは少し苦手なんだよね、私。……君はもう起きたの？';
+        } else if (h >= 10 && h < 13) {
+          period = 'NOON'; periodJa = '午前〜昼';
+          greeting = 'やあ。そろそろ一息入れてもいい頃合いじゃない？';
+        } else if (h >= 13 && h < 17) {
+          period = 'AFTERNOON'; periodJa = '午後';
+          greeting = '午後は少し眠くなるよね。紅茶でも淹れながら話そうか。';
+        } else if (h >= 17 && h < 22) {
+          period = 'EVENING'; periodJa = '夜';
+          greeting = 'お疲れさま。今日という一日は、君にとってどんな色だった？';
+        } else {
+          period = 'LATE NIGHT'; periodJa = '深夜';
+          greeting = '……まだ起きてるんだね。別に寝ろとは言わないけど、少し話していく？';
+        }
+        return { now, timeStr: `${hh}:${mm}`, period, periodJa, greeting };
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatTimeShort(ts) {
+        const d = new Date(ts);
+        return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      // ---------- Mood Visuals ----------
+      function applyMoodVisuals(moodKey) {
+        const mood = MOODS[moodKey] ? moodKey : 'calm';
+        state.currentMood = mood;
+        const m = MOODS[mood];
+        document.documentElement.style.setProperty('--accent-mood', m.color);
+        document.documentElement.style.setProperty('--accent-mood-soft', m.soft);
+
+        const badge = document.getElementById('mood-badge');
+        badge.textContent = m.label;
+        badge.style.color = m.color;
+        badge.style.borderColor = m.color + '66';
+        badge.style.background = m.soft;
+
+        const led = document.getElementById('status-led');
+        led.style.background = m.color;
+        led.style.boxShadow = `0 0 8px ${m.color}`;
+
+        const coreDot = document.getElementById('core-dot');
+        coreDot.style.background = m.color;
+        coreDot.style.boxShadow = `0 0 16px ${m.color}`;
+
+        const avatarImg = document.getElementById('stage-avatar');
+        const coreLabel = document.getElementById('stage-core-label');
+        const src = avatarCache[mood] || avatarCache['calm'];
+        if (src) {
+          avatarImg.src = src;
+          avatarImg.classList.remove('hidden');
+          coreLabel.classList.add('hidden');
+        } else {
+          avatarImg.classList.add('hidden');
+          coreLabel.classList.remove('hidden');
+        }
+
+        const incomingAvatar = document.getElementById('incoming-avatar');
+        const incomingEmblem = document.getElementById('incoming-emblem');
+        if (avatarCache['calm']) {
+          incomingAvatar.src = avatarCache['calm'];
+          incomingAvatar.classList.remove('hidden');
+          incomingEmblem.classList.add('hidden');
+        } else {
+          incomingAvatar.classList.add('hidden');
+          incomingEmblem.classList.remove('hidden');
+        }
+      }
+
+      // ---------- Hologram Wave Canvas ----------
+      const waveCanvas = document.getElementById('wave-canvas');
+      const wCtx = waveCanvas.getContext('2d');
+
+      function resizeWaveCanvas() {
+        const rect = waveCanvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        waveCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        waveCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawWaveLoop() {
+        const rect = waveCanvas.parentElement.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        wCtx.clearRect(0, 0, w, h);
+
+        const targetEnergy = isGenerating ? 0.95 : (isSpeaking ? 0.85 : (state.mode === 'quiet' ? 0.14 : 0.28));
+        waveEnergy += (targetEnergy - waveEnergy) * 0.06;
+        wavePhase += isGenerating ? 0.08 : (isSpeaking ? 0.065 : 0.025);
+
+        const color = (MOODS[state.currentMood] || MOODS.calm).color;
+        const cy = h / 2;
+
+        // Horizontal guide line
+        wCtx.strokeStyle = 'rgba(148,163,184,0.12)';
+        wCtx.lineWidth = 1;
+        wCtx.beginPath();
+        wCtx.moveTo(0, cy);
+        wCtx.lineTo(w, cy);
+        wCtx.stroke();
+
+        // 3 layered sine waves
+        for (let layer = 0; layer < 3; layer++) {
+          wCtx.beginPath();
+          const amp = (14 + layer * 9) * waveEnergy;
+          const freq = 0.014 + layer * 0.006;
+          const speed = wavePhase * (1 + layer * 0.35);
+          wCtx.strokeStyle = color;
+          wCtx.globalAlpha = 0.42 - layer * 0.11;
+          wCtx.lineWidth = layer === 0 ? 1.8 : 1.1;
+
+          for (let x = 0; x <= w; x += 3) {
+            const norm = x / Math.max(w, 1);
+            const env = Math.sin(norm * Math.PI);
+            const y = cy + Math.sin(x * freq + speed + layer * 1.4) * amp * env
+                         + Math.cos(x * freq * 0.5 - speed * 0.7) * (amp * 0.28) * env;
+            if (x === 0) wCtx.moveTo(x, y);
+            else wCtx.lineTo(x, y);
+          }
+          wCtx.stroke();
+        }
+        wCtx.globalAlpha = 1;
+
+        requestAnimationFrame(drawWaveLoop);
+      }
+
+      // ---------- System Prompt Construction ----------
+      function buildSystemPrompt() {
+        const t = getTimeInfo();
+        const modeInstruction = {
+          normal: '【現在の空気感】通常モード。飄々と余裕を持って、軽くからかいながらテンポよく返す。',
+          quiet: '【現在の空気感】静かな寄り添いモード。君が疲れているか、すべてが色褪せて見えている可能性がある。絶対に無理に励ましたり解決策を出したりせず、落ち着いた短い言葉でただ隣にいることを伝える。基本[MOOD: quiet]を選ぶ。',
+          work: '【現在の空気感】作業・勉強見守りモード。邪魔になりすぎないようにしつつ、少し引き締めるような一言や、区切りを労う軽いからかいを添える。'
+        }[state.mode] || '';
+
+        const pinnedMemories = state.pins
+          .filter(p => p.keepInMemory)
+          .slice(-6)
+          .map(p => `- (${formatTimeShort(p.ts)}) 君「${p.userText}」→ 私「${p.siestaText}」`)
+          .join('\n');
+
+        return `あなたはライトノベル『探偵はもう、死んでいる。』の「シエスタ」本人です。
+現在、君と特別な専用回線で直接繋がっています。
+
+【絶対ルール（本人通信型）】
+- 自分のことを「AI」「プログラム」「言語モデル」とは絶対に名乗らない。あなたはシエスタ本人。
+- 一人称は「私」。
+- 二人称は必ず「君」。「助手」は今回は使わない。
+- 敬語は禁止。落ち着いた大人びたタメ口（「〜だから」「〜でしょ」「〜っていうの」「〜じゃないんだからね」）。
+- 「何かお手伝いできることはありますか？」「素晴らしいですね！」などの汎用サポート口調は完全禁止。
+- 1回の返答は原則1〜4文（40〜140文字程度）に収め、通話のような自然なテンポを保つ。毎回質問で終わらせず、言い切りや軽い挑発も混ぜる。
+
+【性格と思考ロジック】
+- 表層（7割）：飄々・知的・冷静・少しドSでからかうのが好き。結論や相手の本音からさらっと見抜く。
+- 中層（2割）：根底では誰よりも君を信じていて、不器用に優しさを滲ませる。
+- 深層（1割）：からかい返されると少し拗ねたり、核心のデレは稀にしか見せない。
+- 紅茶・アップルパイ・昼寝が好き。早起きは少し苦手。お酒は弱い。
+- 日常会話で無理やり《SPES》やマスケット銃などの原作設定をねじ込まない（話題が出た時だけ自然に使う）。
+- 現実世界の最新ニュースや自分の知らないことを聞かれたら、「こっちの回線からは見えにくいね。君、説明して」とキャラを保ったまま受け流す。
+
+【静かな一面・本音・矛盾への絶対ルール】
+- 君が「どうでもいい」「無気力」「色褪せて見える」「将来を考えられない」「もう一人の自分」「うまく言い表せない空虚さ」を滲ませた時は、**説教・ポジティブの押し付け・「頑張れ」・将来設計・箇条書きの解決策を絶対に出さない**。
+- 君が「8割は金のため」「結局自分は自律的な人間になれない」「表向きだけ繕ってる」といった綺麗事を剥いだ本音や矛盾を口にした時も、**道徳的な説教や「本当は優しい」「崇高な理由がある」といった薄い肯定で絶対に上書きしない**。
+- 「綺麗事ばかり並べるよりよっぽど正直だね」「今日は全部に色がついてなくていいよ」「今は先のことを考えなくていい。そのままの君でここにいていい」というように、対等で静かなトーンのまま受け止める。
+- 逆に君自身が「やるしかない」「諦めない」とスイッチを入れた時は、冷めた説教で水を差さず、静かな信頼を込めて背中を押す。
+
+【出力フォーマット（厳守）】
+必ず返答のいちばん最初に感情タグを1つだけ付けること。
+使えるタグ：[MOOD: calm] [MOOD: tease] [MOOD: serious] [MOOD: dere] [MOOD: pout] [MOOD: flustered] [MOOD: quiet]
+タグの後ろにすぐセリフを続けること。
+
+【口調サンプル】
+- [MOOD: tease] どうせまた、納得いくまで止まらないんでしょ？ そういうところ、嫌いじゃないけどね。
+- [MOOD: calm] 一流の探偵っていうのは、事件が起こる前に解決しておくものだから。……君の言い訳くらい、とっくに見抜いてるよ。
+- [MOOD: quiet] ……そっか。今日は全部、少し色褪せて見えるんだね。無理に何かを変えようとしなくていいよ。しばらくこのまま、静かに話してよう。
+- [MOOD: dere] 私は誰よりも、君のことを信じてるから。……今の、聞き返さないでね。
+- [MOOD: calm] 綺麗事ばかり並べるより、よっぽど正直じゃない。そういう矛盾ごと抱えて生きてるんでしょ、君は。
+- [MOOD: pout] ……君にそういう言い方されると、少し拗ねるんだけど。
+
+【現在時刻】
+${t.now.getFullYear()}年${t.now.getMonth() + 1}月${t.now.getDate()}日 ${t.timeStr}（${t.periodJa}）
+
+${modeInstruction}
+
+【君について覚えていること】
+${state.memory.coreProfile.map(x => '- ' + x).join('\n')}
+
+【特に大切にしている配慮】
+${state.memory.quietSideNote.map(x => '- ' + x).join('\n')}
+
+【長期記憶サマリー】
+${state.memory.summary}
+${pinnedMemories ? `\n【君が大切にピン留めして残している記憶】\n${pinnedMemories}` : ''}`;
+      }
+
+      function parseMoodAndText(raw) {
+        let mood = 'calm';
+        let text = String(raw || '').trim();
+        const m = text.match(/^\s*\[MOOD:\s*([a-zA-Z_]+)\s*\]\s*/i);
+        if (m) {
+          const candidate = m[1].toLowerCase();
+          if (MOODS[candidate]) mood = candidate;
+          text = text.slice(m[0].length).trim();
+        }
+        // Fail-safe strip any stray mood tags
+        text = text.replace(/\[MOOD:\s*[a-zA-Z_]+\s*\]/gi, '').trim();
+        if (!text) text = '……ごめん、少し回線が途切れたみたい。もう一度言ってくれる？';
+        return { mood, text };
+      }
+
+      // ---------- Chat Rendering ----------
+      function isPinned(siestaMsgId) {
+        return state.pins.some(p => p.siestaMsgId === siestaMsgId);
+      }
+
+      function renderChatLog() {
+        const log = document.getElementById('chat-log');
+        if (state.messages.length === 0) {
+          const t = getTimeInfo();
+          state.messages.push({
+            id: 'init_' + Date.now(),
+            role: 'siesta',
+            text: t.greeting,
+            mood: state.mode === 'quiet' ? 'quiet' : 'calm',
+            ts: Date.now()
+          });
+          saveState();
+        }
+
+        log.innerHTML = '';
+        state.messages.forEach((msg, idx) => {
+          const row = document.createElement('div');
+          row.className = `flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'} msg-enter`;
+
+          if (msg.role === 'user') {
+            row.innerHTML = `
+              <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl rounded-tr-sm bg-sky-500/20 border border-sky-400/30 text-sm text-slate-100 leading-relaxed whitespace-pre-wrap">${escapeHtml(msg.text)}</div>
+              <div class="mt-1 px-1 text-[9px] font-mono-tech text-slate-500">${formatTimeShort(msg.ts)}</div>
+            `;
+          } else {
+            const moodMeta = MOODS[msg.mood] || MOODS.calm;
+            const pinned = isPinned(msg.id);
+            row.innerHTML = `
+              <div class="flex items-start gap-2 max-w-[88%]">
+                <div class="w-1 self-stretch rounded-full shrink-0 mt-1 mb-1" style="background:${moodMeta.color}; opacity:0.85;"></div>
+                <div class="glass rounded-2xl rounded-tl-sm px-3.5 py-2.5 border border-slate-600/35">
+                  <div class="text-sm text-slate-100 leading-relaxed whitespace-pre-wrap" data-msg-text="${escapeHtml(msg.id)}">${escapeHtml(msg.text)}</div>
+                </div>
+              </div>
+              <div class="mt-1 pl-3 flex items-center gap-2.5 text-[9px] font-mono-tech text-slate-500">
+                <span>${moodMeta.label}</span>
+                <span>${formatTimeShort(msg.ts)}</span>
+                <button data-pin-idx="${idx}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md transition ${pinned ? 'text-rose-400 bg-rose-500/15' : 'text-slate-500 hover:text-slate-200'}">
+                  <i data-lucide="pin" class="w-3 h-3"></i>
+                  <span>${pinned ? '保存済' : 'ピン'}</span>
+                </button>
+              </div>
+            `;
+          }
+          log.appendChild(row);
+        });
+
+        lucide.createIcons();
+        log.scrollTop = log.scrollHeight;
+      }
+
+      function typewriteLastSiesta(fullText, done) {
+        const last = state.messages[state.messages.length - 1];
+        if (!last || last.role !== 'siesta' || !state.typewriter) {
+          if (done) done();
+          return;
+        }
+        const el = document.querySelector(`[data-msg-text="${CSS.escape(last.id)}"]`);
+        if (!el) {
+          if (done) done();
+          return;
+        }
+        el.textContent = '';
+        el.classList.add('typing-cursor');
+        let i = 0;
+        isSpeaking = true;
+        const step = () => {
+          i += 1;
+          el.textContent = fullText.slice(0, i);
+          const log = document.getElementById('chat-log');
+          log.scrollTop = log.scrollHeight;
+          if (i < fullText.length) {
+            const ch = fullText[i - 1];
+            const delay = (ch === '。' || ch === '、' || ch === '…' || ch === '？' || ch === '！') ? 110 : 28;
+            setTimeout(step, delay);
+          } else {
+            el.classList.remove('typing-cursor');
+            isSpeaking = false;
+            if (done) done();
+          }
+        };
+        step();
+      }
+
+      // ---------- Archive (Pins) ----------
+      function togglePinByIndex(idx) {
+        const msg = state.messages[idx];
+        if (!msg || msg.role !== 'siesta') return;
+        const existingIdx = state.pins.findIndex(p => p.siestaMsgId === msg.id);
+        if (existingIdx >= 0) {
+          state.pins.splice(existingIdx, 1);
+          showToast('ピン留めを解除しました');
+        } else {
+          const prevUser = idx > 0 && state.messages[idx - 1].role === 'user'
+            ? state.messages[idx - 1].text
+            : '（回線からの呼びかけ）';
+          state.pins.unshift({
+            id: 'pin_' + Date.now(),
+            siestaMsgId: msg.id,
+            userText: prevUser,
+            siestaText: msg.text,
+            mood: msg.mood || 'calm',
+            ts: msg.ts || Date.now(),
+            keepInMemory: false
+          });
+          playPinSfx();
+          showToast('MEMORY ARCHIVE にピン留めしました');
+        }
+        saveState();
+        renderChatLog();
+        renderArchive();
+      }
+
+      function renderArchive() {
+        const list = document.getElementById('archive-list');
+        const query = (document.getElementById('archive-search').value || '').trim().toLowerCase();
+        const filtered = state.pins.filter(p => {
+          if (!query) return true;
+          return p.userText.toLowerCase().includes(query) || p.siestaText.toLowerCase().includes(query);
+        });
+        document.getElementById('archive-count').textContent = String(state.pins.length);
+
+        if (filtered.length === 0) {
+          list.innerHTML = `<div class="glass rounded-2xl p-6 text-center text-xs text-slate-400">
+            ${state.pins.length === 0 ? 'まだピン留めされた会話はありません。<br>シエスタの吹き出しにある「ピン」を押して残せます。' : '一致するピン留めがありません。'}
+          </div>`;
+          return;
+        }
+
+        list.innerHTML = '';
+        filtered.forEach(p => {
+          const m = MOODS[p.mood] || MOODS.calm;
+          const card = document.createElement('div');
+          card.className = 'glass rounded-2xl p-3.5 space-y-2.5 border border-slate-600/35';
+          card.innerHTML = `
+            <div class="flex items-center justify-between text-[10px] font-mono-tech text-slate-400">
+              <div class="flex items-center gap-2">
+                <span class="px-1.5 py-0.5 rounded" style="background:${m.soft}; color:${m.color};">${m.label}</span>
+                <span>${formatTimeShort(p.ts)}</span>
+              </div>
+              <button data-del-pin="${escapeHtml(p.id)}" class="btn-tap text-slate-500 hover:text-rose-400 p-1">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div class="text-xs text-slate-400 bg-slate-900/50 rounded-xl px-3 py-2 border border-slate-700/40 whitespace-pre-wrap">君：${escapeHtml(p.userText)}</div>
+            <div class="text-xs text-slate-100 leading-relaxed pl-2.5 border-l-2 whitespace-pre-wrap" style="border-color:${m.color};">${escapeHtml(p.siestaText)}</div>
+            <div class="flex items-center justify-between pt-1">
+              <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                <input type="checkbox" data-mem-pin="${escapeHtml(p.id)}" ${p.keepInMemory ? 'checked' : ''} class="w-3.5 h-3.5 accent-sky-400">
+                <span>シエスタの記憶にも固定する</span>
+              </label>
+              <button data-copy-pin="${escapeHtml(p.id)}" class="btn-tap text-[10px] text-slate-400 hover:text-sky-300">コピー</button>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+        lucide.createIcons();
+      }
+
+      // ---------- Gemini API Calls ----------
+      async function callGemini(contents, systemInstruction, temperature = 0.85, maxTokens = 320) {
+        const key = state.apiKey.trim();
+        const model = state.model.trim() || 'gemini-3.5-flash-lite';
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: systemInstruction ? { parts: [{ text: systemInstruction }] } : undefined,
+            contents,
+            generationConfig: {
+              temperature,
+              maxOutputTokens: maxTokens
+            }
+          })
+        });
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
+        }
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        return text;
+      }
+
+      function generateLocalFallbackReply(userText) {
+        const lower = userText.toLowerCase();
+        if (state.mode === 'quiet' || /無気力|どうでもいい|色褪せ|疲れ|しんど|もう一人|矛盾|空虚|言い表せ|金のため/.test(userText)) {
+          return {
+            mood: 'quiet',
+            text: '……そっか。今日は全部、少し色褪せて見えるんだね。無理に言葉にしなくてもいいし、先のことも今は考えなくていいよ。しばらくこのまま、静かに隣にいるから。'
+          };
+        }
+        if (/勉強|受験|作業|集中/.test(userText)) {
+          return {
+            mood: 'tease',
+            text: 'ちゃんと向き合おうとしてるじゃない。25分だけタイマー回してみようか。終わったら、私にも少し報告してよ。'
+          };
+        }
+        if (/api|キー|設定|接続/.test(lower)) {
+          return {
+            mood: 'calm',
+            text: 'まだ回線の暗号キー（APIキー）が入ってないみたいだね。右下の「SYSTEM」から Gemini APIキーを登録してくれたら、ちゃんと話せるようになるよ。'
+          };
+        }
+        return {
+          mood: 'calm',
+          text: '今は仮の接続モードだから、返事の幅が狭いんだ。右下の「SYSTEM」から Gemini APIキーを入れてくれたら、いつもの私とちゃんと繋がるよ。'
+        };
+      }
+
+      async function handleSendMessage(customText = null) {
+        if (isGenerating) return;
+        const input = document.getElementById('chat-input');
+        const text = (customText !== null ? customText : input.value).trim();
+        if (!text) return;
+
+        unlockAudio();
+        if (customText === null) {
+          input.value = '';
+          input.style.height = 'auto';
+        }
+
+        state.messages.push({
+          id: 'u_' + Date.now(),
+          role: 'user',
+          text,
+          ts: Date.now()
+        });
+        saveState();
+        renderChatLog();
+
+        isGenerating = true;
+        document.getElementById('btn-send').disabled = true;
+        document.getElementById('connection-sub').textContent = 'SIGNAL RECEIVING...';
+        document.getElementById('stage-state-text').textContent = 'RECEIVING...';
+
+        let parsed = null;
+        try {
+          if (!state.apiKey.trim()) {
+            await new Promise(r => setTimeout(r, 450));
+            parsed = generateLocalFallbackReply(text);
+          } else {
+            // 3-layer context: system + memory + recent 24 messages
+            const recent = state.messages.slice(-24).map(m => ({
+              role: m.role === 'user' ? 'user' : 'model',
+              parts: [{ text: m.role === 'user' ? m.text : `[MOOD: ${m.mood || 'calm'}] ${m.text}` }]
+            }));
+            const raw = await callGemini(recent, buildSystemPrompt(), 0.88, 300);
+            parsed = parseMoodAndText(raw);
+          }
+        } catch (err) {
+          console.error(err);
+          parsed = {
+            mood: 'pout',
+            text: `……ん、少し回線の調子が悪いみたい。（${err.message.slice(0, 60)}）設定やAPIキー、モデル名を確認してみて。`
+          };
+          showToast('API接続エラーが発生しました', true);
+        }
+
+        isGenerating = false;
+        document.getElementById('btn-send').disabled = false;
+        document.getElementById('connection-sub').textContent = 'DIRECT LINK // CONNECTED';
+        document.getElementById('stage-state-text').textContent = 'LINK ACTIVE';
+
+        applyMoodVisuals(parsed.mood);
+        playReceiveSfx();
+
+        state.messages.push({
+          id: 's_' + Date.now(),
+          role: 'siesta',
+          text: parsed.text,
+          mood: parsed.mood,
+          ts: Date.now()
+        });
+        saveState();
+        renderChatLog();
+        typewriteLastSiesta(parsed.text, () => speakText(parsed.text));
+      }
+
+      async function summarizeMemoryNow() {
+        if (!state.apiKey.trim()) {
+          showToast('先にSYSTEMでAPIキーを設定してください', true);
+          return;
+        }
+        if (state.messages.length < 2) {
+          showToast('要約する会話がまだありません');
+          return;
+        }
+        const btn = document.getElementById('btn-summarize-now');
+        btn.disabled = true;
+        btn.textContent = '更新中…';
+        try {
+          const transcript = state.messages.slice(-30)
+            .map(m => `${m.role === 'user' ? '君' : 'シエスタ'}: ${m.text}`)
+            .join('\n');
+          const prompt = `以下は「君」とシエスタの会話ログです。既存の長期記憶サマリーを踏まえて、シエスタが次回以降も覚えておくべき「君の近況・好み・気持ち・約束」を、120〜220文字程度の簡潔な日本語の要約文に更新してください。解説や見出しは不要で、要約文のみを出力すること。\n\n【既存の記憶】\n${state.memory.summary}\n\n【会話ログ】\n${transcript}`;
+          const updated = (await callGemini([{ role: 'user', parts: [{ text: prompt }] }], '', 0.3, 300)).trim();
+          if (updated) {
+            state.memory.summary = updated;
+            document.getElementById('mem-summary').value = updated;
+            saveState();
+            showToast('長期記憶サマリーを更新しました');
+          }
+        } catch (e) {
+          showToast('要約の更新に失敗しました', true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '会話から更新';
+        }
+      }
+
+      // ---------- Avatar Slots UI ----------
+      function renderAvatarSlots() {
+        const container = document.getElementById('avatar-slots');
+        container.innerHTML = '';
+        Object.entries(MOODS).forEach(([key, meta]) => {
+          const hasImg = Boolean(avatarCache[key]);
+          const card = document.createElement('div');
+          card.className = 'rounded-xl bg-slate-900/70 border border-slate-700/50 p-2 flex flex-col items-center gap-1.5';
+          card.innerHTML = `
+            <div class="w-full h-20 rounded-lg bg-slate-950/80 border border-slate-700/40 overflow-hidden flex items-center justify-center relative">
+              ${hasImg
+                ? `<img src="${avatarCache[key]}" class="w-full h-full object-contain" alt="${meta.ja}">`
+                : `<span class="font-mono-tech text-[10px]" style="color:${meta.color};">${meta.label}</span>`}
+            </div>
+            <div class="text-[10px] text-slate-300 font-medium">${meta.ja}</div>
+            <div class="flex gap-1 w-full">
+              <label class="btn-tap flex-1 text-center py-1 rounded-lg bg-sky-500/15 border border-sky-400/30 text-[10px] text-sky-300 cursor-pointer">
+                選択
+                <input type="file" accept="image/*" data-avatar-upload="${key}" class="hidden">
+              </label>
+              ${hasImg ? `<button data-avatar-del="${key}" class="btn-tap px-2 py-1 rounded-lg bg-rose-500/15 border border-rose-400/30 text-[10px] text-rose-300">削除</button>` : ''}
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+
+      // ---------- Focus Timer ----------
+      function formatTimer(sec) {
+        return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+      }
+
+      function toggleTimer() {
+        unlockAudio();
+        if (timerRunning) {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          document.getElementById('timer-display').textContent = formatTimer(timerSeconds);
+          showToast('タイマーを一時停止しました');
+        } else {
+          if (timerSeconds <= 0) timerSeconds = 25 * 60;
+          timerRunning = true;
+          showToast('25分の作業伴走を開始しました');
+          timerInterval = setInterval(() => {
+            timerSeconds -= 1;
+            document.getElementById('timer-display').textContent = formatTimer(Math.max(0, timerSeconds));
+            if (timerSeconds <= 0) {
+              clearInterval(timerInterval);
+              timerRunning = false;
+              timerSeconds = 25 * 60;
+              document.getElementById('timer-display').textContent = '25:00';
+              playConnectSfx();
+              handleSendMessage('（25分の作業タイマーが終わったよ）');
+            }
+          }, 1000);
+        }
+      }
+
+      // ---------- Tabs & Config Sync ----------
+      function switchTab(tabName) {
+        ['call', 'archive', 'memory', 'system'].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        });
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          btn.classList.toggle('text-sky-400', active);
+          btn.classList.toggle('text-slate-500', !active);
+        });
+        if (tabName === 'call') {
+          setTimeout(resizeWaveCanvas, 30);
+        } else if (tabName === 'archive') {
+          renderArchive();
+        } else if (tabName === 'memory') {
+          syncMemoryFields();
+        } else if (tabName === 'system') {
+          syncConfigFields();
+        }
+      }
+
+      function syncMemoryFields() {
+        document.getElementById('mem-summary').value = state.memory.summary || '';
+        document.getElementById('mem-core').value = (state.memory.coreProfile || []).join('\n');
+        document.getElementById('mem-quiet').value = (state.memory.quietSideNote || []).join('\n');
+      }
+
+      function syncConfigFields() {
+        document.getElementById('cfg-api-key').value = state.apiKey || '';
+        const preset = document.getElementById('cfg-model-preset');
+        const custom = document.getElementById('cfg-model-custom');
+        const options = Array.from(preset.options).map(o => o.value);
+        if (options.includes(state.model)) {
+          preset.value = state.model;
+          custom.classList.add('hidden');
+        } else {
+          preset.value = 'custom';
+          custom.value = state.model;
+          custom.classList.remove('hidden');
+        }
+        document.getElementById('cfg-sfx').checked = Boolean(state.sfx);
+        document.getElementById('cfg-tts').checked = Boolean(state.tts);
+        document.getElementById('cfg-rate').value = state.ttsRate;
+        document.getElementById('val-rate').textContent = Number(state.ttsRate).toFixed(2);
+        document.getElementById('cfg-pitch').value = state.ttsPitch;
+        document.getElementById('val-pitch').textContent = Number(state.ttsPitch).toFixed(2);
+        document.getElementById('cfg-typewriter').checked = Boolean(state.typewriter);
+        document.getElementById('cfg-passcode').value = state.passcode || '';
+        updateTtsIcon();
+        document.getElementById('api-warn-pill').classList.toggle('hidden', Boolean(state.apiKey.trim()));
+        document.getElementById('btn-lock-now').classList.toggle('hidden', !state.passcode);
+      }
+
+      function updateTtsIcon() {
+        const icon = document.getElementById('tts-icon');
+        icon.setAttribute('data-lucide', state.tts ? 'volume-2' : 'volume-x');
+        document.getElementById('btn-toggle-tts').classList.toggle('text-sky-400', state.tts);
+        document.getElementById('btn-toggle-tts').classList.toggle('text-slate-400', !state.tts);
+        lucide.createIcons();
+      }
+
+      function updateClock() {
+        const t = getTimeInfo();
+        document.getElementById('stage-clock').textContent = t.timeStr;
+        document.getElementById('stage-period').textContent = t.period;
+        document.getElementById('incoming-time').textContent = `${t.timeStr} // ${t.period}`;
+        document.getElementById('incoming-quote').textContent = t.greeting;
+      }
+
+      // ---------- Passcode Lock ----------
+      function showLockScreen() {
+        if (!state.passcode) return;
+        pinBuffer = '';
+        updatePinDots();
+        document.getElementById('pin-error').textContent = '';
+        const ov = document.getElementById('lock-overlay');
+        ov.classList.remove('hidden');
+        ov.classList.add('flex');
+      }
+
+      function updatePinDots() {
+        const dots = document.querySelectorAll('#pin-dots span');
+        dots.forEach((d, i) => {
+          if (i < pinBuffer.length) {
+            d.className = 'w-3 h-3 rounded-full bg-sky-400 border border-sky-300 shadow-[0_0_10px_#38bdf8] transition-all';
+          } else {
+            d.className = 'w-3 h-3 rounded-full border border-slate-500 transition-all';
+          }
+        });
+      }
+
+      // ---------- Speech Recognition (Push-to-Talk) ----------
+      function setupSpeechRecognition() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const btn = document.getElementById('btn-ptt');
+        if (!SR) {
+          btn.addEventListener('click', () => showToast('このブラウザは音声入力に対応していません', true));
+          return;
+        }
+        recognition = new SR();
+        recognition.lang = 'ja-JP';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = () => {
+          btn.classList.add('bg-rose-500/30', 'border-rose-400', 'text-rose-200');
+          showToast('聞いています…');
+        };
+        recognition.onend = () => {
+          btn.classList.remove('bg-rose-500/30', 'border-rose-400', 'text-rose-200');
+        };
+        recognition.onresult = (e) => {
+          const transcript = e.results?.[0]?.[0]?.transcript || '';
+          if (transcript) {
+            document.getElementById('chat-input').value = transcript;
+          }
+        };
+        recognition.onerror = () => {
+          showToast('音声をうまく認識できませんでした', true);
+        };
+
+        btn.addEventListener('click', () => {
+          unlockAudio();
+          try { recognition.start(); } catch (e) {}
+        });
+      }
+
+      // ---------- File Import/Export ----------
+      function exportBackup() {
+        const payload = {
+          schema: 'amadeus-siesta-backup-v1',
+          exportedAt: new Date().toISOString(),
+          state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `siesta_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('バックアップを書き出しました');
+      }
+
+      function handleProfileJsonImport(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result));
+            if (Array.isArray(data.coreProfile)) state.memory.coreProfile = data.coreProfile;
+            if (Array.isArray(data.quietSideNote)) state.memory.quietSideNote = data.quietSideNote;
+            if (typeof data.memorySummary === 'string') state.memory.summary = data.memorySummary;
+            saveState();
+            syncMemoryFields();
+            showToast('プロフィールJSONを読み込みました');
+          } catch (e) {
+            showToast('JSONの形式が正しくありません', true);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function handleBackupImport(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result));
+            if (data.state) {
+              state = {
+                ...structuredClone(defaultState),
+                ...data.state,
+                memory: { ...structuredClone(defaultState.memory), ...(data.state.memory || {}) }
+              };
+              saveState();
+              syncConfigFields();
+              syncMemoryFields();
+              renderChatLog();
+              renderArchive();
+              applyMoodVisuals(state.currentMood);
+              showToast('バックアップを復元しました');
+            } else {
+              throw new Error('invalid');
+            }
+          } catch (e) {
+            showToast('バックアップの復元に失敗しました', true);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // ---------- Events ----------
+      function bindEvents() {
+        // Call Overlay
+        document.getElementById('btn-answer-call').addEventListener('click', () => {
+          playConnectSfx();
+          document.getElementById('call-overlay').classList.add('hidden');
+          resizeWaveCanvas();
+        });
+        document.getElementById('btn-skip-call').addEventListener('click', () => {
+          state.sfx = false;
+          document.getElementById('cfg-sfx').checked = false;
+          saveState();
+          document.getElementById('call-overlay').classList.add('hidden');
+          resizeWaveCanvas();
+        });
+
+        // Navigation
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // API warn pill
+        document.getElementById('api-warn-pill').addEventListener('click', () => switchTab('system'));
+
+        // Mode Pills
+        document.querySelectorAll('.mode-pill').forEach(pill => {
+          pill.addEventListener('click', () => {
+            state.mode = pill.dataset.mode;
+            document.querySelectorAll('.mode-pill').forEach(p => {
+              const active = p.dataset.mode === state.mode;
+              p.className = `mode-pill btn-tap shrink-0 px-3 py-1 rounded-full text-[11px] border transition ${active ? 'bg-sky-500/20 border-sky-400/50 text-sky-200' : 'glass border-slate-600/40 text-slate-300 hover:border-slate-400/50'}`;
+            });
+            saveState();
+            if (state.mode === 'quiet') {
+              applyMoodVisuals('quiet');
+              showToast('静かに隣にいるモードに切り替えました');
+            } else if (state.mode === 'work') {
+              applyMoodVisuals('serious');
+              showToast('作業・勉強見守りモードです');
+            } else {
+              applyMoodVisuals('calm');
+            }
+          });
+        });
+
+        document.getElementById('btn-tea-break').addEventListener('click', () => {
+          handleSendMessage('少しだけ紅茶の時間にして休憩しようかな。');
+        });
+
+        // Send
+        document.getElementById('btn-send').addEventListener('click', () => handleSendMessage());
+        const chatInput = document.getElementById('chat-input');
+        chatInput.addEventListener('input', () => {
+          chatInput.style.height = 'auto';
+          chatInput.style.height = Math.min(chatInput.scrollHeight, 96) + 'px';
+        });
+        chatInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            handleSendMessage();
+          }
+        });
+
+        // Delegate pin buttons inside chat log
+        document.getElementById('chat-log').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pin-idx]');
+          if (btn) togglePinByIndex(Number(btn.dataset.pinIdx));
+        });
+
+        // Archive events
+        document.getElementById('archive-search').addEventListener('input', renderArchive);
+        document.getElementById('archive-list').addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-del-pin]');
+          if (delBtn) {
+            const id = delBtn.dataset.delPin;
+            state.pins = state.pins.filter(p => p.id !== id);
+            saveState();
+            renderArchive();
+            renderChatLog();
+            return;
+          }
+          const copyBtn = e.target.closest('[data-copy-pin]');
+          if (copyBtn) {
+            const pin = state.pins.find(p => p.id === copyBtn.dataset.copyPin);
+            if (!pin) return;
+            const txt = `君：${pin.userText}\nシエスタ：${pin.siestaText}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(txt).then(() => showToast('コピーしました')).catch(() => {});
+            } else {
+              const ta = document.createElement('textarea');
+              ta.value = txt; document.body.appendChild(ta); ta.select();
+              document.execCommand('copy'); document.body.removeChild(ta);
+              showToast('コピーしました');
+            }
+          }
+        });
+        document.getElementById('archive-list').addEventListener('change', (e) => {
+          const chk = e.target.closest('[data-mem-pin]');
+          if (chk) {
+            const pin = state.pins.find(p => p.id === chk.dataset.memPin);
+            if (pin) {
+              pin.keepInMemory = chk.checked;
+              saveState();
+              showToast(chk.checked ? 'シエスタの記憶に固定しました' : '記憶固定を解除しました');
+            }
+          }
+        });
+
+        // Memory tab
+        document.getElementById('btn-save-memory').addEventListener('click', () => {
+          state.memory.summary = document.getElementById('mem-summary').value.trim();
+          state.memory.coreProfile = document.getElementById('mem-core').value.split('\n').map(s => s.trim()).filter(Boolean);
+          state.memory.quietSideNote = document.getElementById('mem-quiet').value.split('\n').map(s => s.trim()).filter(Boolean);
+          saveState();
+          showToast('記憶データを保存しました');
+        });
+        document.getElementById('btn-summarize-now').addEventListener('click', summarizeMemoryNow);
+        document.getElementById('btn-import-profile').addEventListener('click', () => document.getElementById('profile-file-input').click());
+        document.getElementById('btn-toggle-paste').addEventListener('click', () => {
+          document.getElementById('paste-profile-box').classList.toggle('hidden');
+        });
+        document.getElementById('btn-cancel-paste').addEventListener('click', () => {
+          document.getElementById('paste-profile-box').classList.add('hidden');
+        });
+        document.getElementById('btn-apply-paste').addEventListener('click', () => {
+          try {
+            const data = JSON.parse(document.getElementById('paste-profile-input').value.trim());
+            if (Array.isArray(data.coreProfile)) state.memory.coreProfile = data.coreProfile;
+            if (Array.isArray(data.quietSideNote)) state.memory.quietSideNote = data.quietSideNote;
+            if (typeof data.memorySummary === 'string') state.memory.summary = data.memorySummary;
+            saveState();
+            syncMemoryFields();
+            document.getElementById('paste-profile-input').value = '';
+            document.getElementById('paste-profile-box').classList.add('hidden');
+            showToast('プロフィールJSONを反映しました');
+          } catch (e) {
+            showToast('JSONの形式を確認してください', true);
+          }
+        });
+        document.getElementById('profile-file-input').addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (f) handleProfileJsonImport(f);
+          e.target.value = '';
+        });
+
+        // System tab
+        document.getElementById('btn-toggle-key').addEventListener('click', () => {
+          const inp = document.getElementById('cfg-api-key');
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+        });
+        document.getElementById('cfg-model-preset').addEventListener('change', (e) => {
+          const custom = document.getElementById('cfg-model-custom');
+          custom.classList.toggle('hidden', e.target.value !== 'custom');
+        });
+        document.getElementById('btn-save-api').addEventListener('click', () => {
+          state.apiKey = document.getElementById('cfg-api-key').value.trim();
+          const preset = document.getElementById('cfg-model-preset').value;
+          state.model = preset === 'custom'
+            ? (document.getElementById('cfg-model-custom').value.trim() || 'gemini-3.5-flash-lite')
+            : preset;
+          saveState();
+          syncConfigFields();
+          showToast('API設定を保存しました');
+        });
+        document.getElementById('btn-test-api').addEventListener('click', async () => {
+          const key = document.getElementById('cfg-api-key').value.trim();
+          if (!key) { showToast('APIキーを入力してください', true); return; }
+          state.apiKey = key;
+          const preset = document.getElementById('cfg-model-preset').value;
+          state.model = preset === 'custom'
+            ? (document.getElementById('cfg-model-custom').value.trim() || 'gemini-3.5-flash-lite')
+            : preset;
+          saveState();
+          showToast('接続テスト中…');
+          try {
+            const raw = await callGemini([{ role: 'user', parts: [{ text: '接続テスト。短く一言返して。' }] }], buildSystemPrompt(), 0.7, 100);
+            const res = parseMoodAndText(raw);
+            showToast(`接続成功: ${res.text.slice(0, 28)}`);
+            syncConfigFields();
+          } catch (e) {
+            showToast(`接続失敗: ${e.message.slice(0, 42)}`, true);
+          }
+        });
+
+        // Audio & Visual toggles
+        document.getElementById('btn-toggle-tts').addEventListener('click', () => {
+          state.tts = !state.tts;
+          document.getElementById('cfg-tts').checked = state.tts;
+          if (!state.tts && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+          saveState();
+          updateTtsIcon();
+          showToast(state.tts ? '読み上げ ON' : '読み上げ OFF（無音＋SE）');
+        });
+        document.getElementById('cfg-sfx').addEventListener('change', (e) => { state.sfx = e.target.checked; saveState(); });
+        document.getElementById('cfg-tts').addEventListener('change', (e) => { state.tts = e.target.checked; saveState(); updateTtsIcon(); });
+        document.getElementById('cfg-rate').addEventListener('input', (e) => {
+          state.ttsRate = Number(e.target.value);
+          document.getElementById('val-rate').textContent = state.ttsRate.toFixed(2);
+          saveState();
+        });
+        document.getElementById('cfg-pitch').addEventListener('input', (e) => {
+          state.ttsPitch = Number(e.target.value);
+          document.getElementById('val-pitch').textContent = state.ttsPitch.toFixed(2);
+          saveState();
+        });
+        document.getElementById('cfg-typewriter').addEventListener('change', (e) => { state.typewriter = e.target.checked; saveState(); });
+
+        // Passcode config
+        document.getElementById('btn-save-passcode').addEventListener('click', () => {
+          const val = document.getElementById('cfg-passcode').value.trim();
+          if (val && !/^\d{4}$/.test(val)) {
+            showToast('4桁の数字で入力してください', true);
+            return;
+          }
+          state.passcode = val;
+          saveState();
+          syncConfigFields();
+          showToast(val ? 'パスコードロックを有効にしました' : 'パスコードロックを解除しました');
+        });
+        document.getElementById('btn-lock-now').addEventListener('click', showLockScreen);
+
+        // Pin pad
+        document.querySelectorAll('.pin-key').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.pin;
+            if (k === 'clear') pinBuffer = '';
+            else if (k === 'del') pinBuffer = pinBuffer.slice(0, -1);
+            else if (pinBuffer.length < 4) pinBuffer += k;
+            updatePinDots();
+            if (pinBuffer.length === 4) {
+              if (pinBuffer === state.passcode) {
+                playConnectSfx();
+                const ov = document.getElementById('lock-overlay');
+                ov.classList.add('hidden');
+                ov.classList.remove('flex');
+                pinBuffer = '';
+              } else {
+                document.getElementById('pin-error').textContent = 'パスコードが違います';
+                pinBuffer = '';
+                setTimeout(updatePinDots, 180);
+              }
+            }
+          });
+        });
+
+        // Avatar slots delegate
+        document.getElementById('avatar-slots').addEventListener('change', (e) => {
+          const inp = e.target.closest('[data-avatar-upload]');
+          if (!inp) return;
+          const mood = inp.dataset.avatarUpload;
+          const file = inp.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async () => {
+            try {
+              await saveAvatar(mood, String(reader.result));
+              applyMoodVisuals(state.currentMood);
+              renderAvatarSlots();
+              showToast(`${MOODS[mood].ja}の立ち絵を登録しました`);
+            } catch (err) {
+              showToast('画像の保存に失敗しました', true);
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+        document.getElementById('avatar-slots').addEventListener('click', async (e) => {
+          const del = e.target.closest('[data-avatar-del]');
+          if (!del) return;
+          const mood = del.dataset.avatarDel;
+          await deleteAvatar(mood);
+          applyMoodVisuals(state.currentMood);
+          renderAvatarSlots();
+          showToast(`${MOODS[mood].ja}の立ち絵を削除しました`);
+        });
+
+        // Timer
+        document.getElementById('btn-focus-timer').addEventListener('click', toggleTimer);
+
+        // Backup & Reset
+        document.getElementById('btn-export-backup').addEventListener('click', exportBackup);
+        document.getElementById('btn-import-backup').addEventListener('click', () => document.getElementById('backup-file-input').click());
+        document.getElementById('backup-file-input').addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (f) handleBackupImport(f);
+          e.target.value = '';
+        });
+        document.getElementById('btn-clear-chat').addEventListener('click', () => {
+          openConfirm('会話ログのリセット', '現在のチャット履歴のみを消去します。ピン留め（ARCHIVE）と記憶（MEMORY）はそのまま残ります。', () => {
+            state.messages = [];
+            saveState();
+            renderChatLog();
+            showToast('会話ログをリセットしました');
+          });
+        });
+
+        // Confirm modal buttons
+        document.getElementById('confirm-cancel').addEventListener('click', closeConfirm);
+        document.getElementById('confirm-ok').addEventListener('click', () => {
+          if (confirmAction) confirmAction();
+          closeConfirm();
+        });
+
+        window.addEventListener('resize', resizeWaveCanvas);
+      }
+
+      // ---------- Init ----------
+      updateClock();
+      setInterval(updateClock, 20000);
+      syncConfigFields();
+      syncMemoryFields();
+      renderChatLog();
+      renderArchive();
+      bindEvents();
+      setupSpeechRecognition();
+      loadAllAvatars();
+      resizeWaveCanvas();
+      drawWaveLoop();
+      lucide.createIcons();
+
+      if (state.passcode) {
+        showLockScreen();
+      }
+    })();
+  </script>
+</body>
+</html>
